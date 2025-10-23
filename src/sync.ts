@@ -3,25 +3,31 @@ import { config } from './setup'
 
 async function main() {
 
-  // Sample data
-  // did:example:123 - can be any identifier, for example - ethereum address
-  // key / value pairs currently supported only one level deep (no nested objects)
-
-  const data = {
-    'did:example:456': {
-      type: 'agent',
-      name: 'Claude',
-      description: 'Your ultimate ai assistant',
-      url: 'https://agent.example.com/a2a',
-      capabilities: [
-        'web_search',
-        // 'defi',
-      ]
-    },
+  const url = process.argv[2]
+  if (!url) {
+    throw new Error('Usage: pnpm tsx src/sync.ts <A2A_JSON_URL>')
   }
 
-  // the sync function will check for existing data, and will try to create
-  // missing atoms / triples in two transactions
+  const res = await fetch(url)
+  if (!res.ok) {
+    throw new Error(`Failed to fetch A2A card: ${res.status} ${res.statusText}`)
+  }
+  const card: any = await res.json()
+
+  const topKey = card?.name
+  if (typeof topKey !== 'string' || topKey.trim() === '') {
+    throw new Error('A2A JSON must contain a non-empty string "name" to use as the key')
+  }
+
+  const entry: any = {}
+  if (card.name) entry.name = card.name
+  if (card.description) entry.description = card.description
+  if (card.url) entry.url = card.url
+  if (Array.isArray(card.capabilities) && card.capabilities.length > 0) entry.capabilities = card.capabilities
+
+  const data = {
+    [topKey]: entry,
+  }
 
   console.log('Syncing data...')
   await sync(config, data)

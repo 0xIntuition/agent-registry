@@ -19,9 +19,17 @@ configureClient({
 })
 
 // This should be the logged in account (Metamask, etc)
-export const account = privateKeyToAccount(
-  '0x6c25488133b8ca4ba754ea64886b1bfa4c4b05e7fea057c61f9951fe76f1d657',
-)
+const rawPrivateKey = process.env.PRIVATE_KEY
+if (!rawPrivateKey) {
+  throw new Error('Missing PRIVATE_KEY in environment. Create a .env with PRIVATE_KEY=...')
+}
+
+const normalizedPrivateKey = rawPrivateKey.startsWith('0x') ? rawPrivateKey : `0x${rawPrivateKey}`
+if (!/^0x[0-9a-fA-F]{64}$/.test(normalizedPrivateKey)) {
+  throw new Error('PRIVATE_KEY must be a 32-byte hex string (64 hex chars), with or without 0x')
+}
+
+export const account = privateKeyToAccount(normalizedPrivateKey as `0x${string}`)
 console.log('Using account: ', account.address)
 
 const intuitionTestnet = defineChain({
