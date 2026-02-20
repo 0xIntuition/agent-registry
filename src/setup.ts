@@ -18,10 +18,14 @@ configureClient({
   apiUrl: API_URL_DEV
 })
 
+// Get private key from environment variable
+const privateKey = process.env.PRIVATE_KEY
+if (!privateKey) {
+  throw new Error('PRIVATE_KEY environment variable is required. Copy .env.example to .env and add your private key.')
+}
+
 // This should be the logged in account (Metamask, etc)
-export const account = privateKeyToAccount(
-  '0x6c25488133b8ca4ba754ea64886b1bfa4c4b05e7fea057c61f9951fe76f1d657',
-)
+export const account = privateKeyToAccount(privateKey)
 console.log('Using account: ', account.address)
 
 const intuitionTestnet = defineChain({
@@ -67,4 +71,3 @@ export const config: any = {
   publicClient,
   address: getMultiVaultAddressFromChainId(intuitionTestnet.id),
 }
-
